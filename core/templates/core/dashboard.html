@@ -1,0 +1,308 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="display-6"><i class="fas fa-tachometer-alt"></i> Estado de la Flota</h1>
+                <p class="lead text-muted">Resumen operativo del sistema</p>
+            </div>
+            {% if perms.core.can_generate_report %}
+            <div class="dropdown">
+                <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton1"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-file-pdf"></i> Generar Reporte
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                    <li><a class="dropdown-item report-trigger" href="#"
+                            data-url="{% url 'generate_pdf_report' %}?days=1">Últimas 24 horas</a></li>
+                    <li><a class="dropdown-item report-trigger" href="#"
+                            data-url="{% url 'generate_pdf_report' %}?days=7">Última semana</a></li>
+                    <li><a class="dropdown-item report-trigger" href="#"
+                            data-url="{% url 'generate_pdf_report' %}?days=15">Últimos 15 días</a></li>
+                    <li><a class="dropdown-item report-trigger" href="#"
+                            data-url="{% url 'generate_pdf_report' %}?days=30">Último mes</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item report-trigger" href="#"
+                            data-url="{% url 'generate_pdf_report' %}?days=all">Histórico Completo</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <h5 class="card-title">Total Camiones</h5>
+                    <h2 class="mb-0">{{ trucks_count }}</h2>
+                </div>
+                <i class="fas fa-truck fa-3x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <h5 class="card-title">Sistemas Activos</h5>
+                    <h2 class="mb-0">OK</h2>
+                </div>
+                <i class="fas fa-check-circle fa-3x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-secondary text-white h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <h5 class="card-title">Alertas Hoy</h5>
+                    <h2 class="mb-0">{{ alerts|length }}</h2>
+                </div>
+                <i class="fas fa-exclamation-triangle fa-3x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-danger mb-3 shadow-sm">
+            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-bell"></i> Alertas de Mantenimiento</h5>
+                <span class="badge bg-white text-danger">{{ alerts|length }} Pendientes</span>
+            </div>
+            <div class="card-body">
+                {% if alerts %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Camión</th>
+                                <th>Servicio Requerido</th>
+                                <th>Motivo</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in alerts %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar me-2 bg-light rounded-circle p-2">
+                                            <i class="fas fa-truck text-muted"></i>
+                                        </div>
+                                        <div>
+                                            <strong>{{ alert.truck.plate }}</strong><br>
+                                            <small class="text-muted">{{ alert.truck.model }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ alert.plan.name }}</td>
+                                <td><span class="badge bg-warning text-dark">{{ alert.reason }}</span></td>
+                                <td>
+                                    {% if alert.plan.is_low_level %}
+                                    <button type="button" class="btn btn-sm btn-warning text-dark fw-bold"
+                                        data-bs-toggle="modal" data-bs-target="#quickCheckModal"
+                                        data-url="{% url 'quick_check_log' alert.plan.id %}"
+                                        data-truck="{{ alert.truck.plate }}">
+                                        <i class="fas fa-bolt"></i> Check Rápido
+                                    </button>
+                                    {% else %}
+                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal"
+                                        data-bs-target="#registerModal" data-plan-id="{{ alert.plan.id }}"
+                                        data-truck="{{ alert.truck.plate }}" data-plan-name="{{ alert.plan.name }}">
+                                        <i class="fas fa-check"></i> Registrar
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center p-5">
+                    <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+                    <h4>¡Todo en orden!</h4>
+                    <p class="text-muted">No hay mantenimientos pendientes para hoy.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <i class="fas fa-bolt"></i> Acciones Rápidas
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="/admin/core/truck/add/" class="list-group-item list-group-item-action">
+                    <i class="fas fa-plus-circle text-primary me-2"></i> Registrar Nuevo Camión
+                </a>
+                <a href="/admin/core/maintenanceplan/add/" class="list-group-item list-group-item-action">
+                    <i class="fas fa-clipboard-list text-info me-2"></i> Crear Plan de Mantenimiento
+                </a>
+                <a href="/admin/core/maintenancelog/add/" class="list-group-item list-group-item-action">
+                    <i class="fas fa-edit text-success me-2"></i> Registrar Mantenimiento
+                </a>
+                <a href="/admin/" class="list-group-item list-group-item-action">
+                    <i class="fas fa-cogs text-secondary me-2"></i> Ir al Panel Admin
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Modal -->
+<div class="modal fade" id="progressModal" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <h4 class="mb-3">Generando Reporte...</h4>
+                <div class="progress mb-3" style="height: 25px;">
+                    <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                        role="progressbar" style="width: 0%">0%</div>
+                </div>
+                <p class="text-muted">Por favor espere mientras procesamos los datos.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Check Confirmation Modal -->
+<div class="modal fade" id="quickCheckModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title text-dark"><i class="fas fa-bolt"></i> Confirmar Check Rápido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Confirmas que se ha realizado el mantenimiento rápido para el camión <strong
+                        id="quickCheckTruck"></strong>?</p>
+                <p class="text-muted small">Se registrará con la fecha de hoy y la nota "Check Rápido".</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <a href="#" id="confirmQuickCheckBtn" class="btn btn-warning text-dark fw-bold">Confirmar</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Registration Modal -->
+<div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-clipboard-check"></i> Registrar Mantenimiento</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'register_log_modal' %}" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="plan_id" id="modalPlanId">
+                    <div class="mb-3">
+                        <label class="form-label">Camión / Plan</label>
+                        <input type="text" class="form-control" id="modalTruckInfo" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fecha Realización</label>
+                        <input type="date" class="form-control" name="date" required value="{% now 'Y-m-d' %}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notas / Observaciones</label>
+                        <textarea class="form-control" name="notes" rows="3"
+                            placeholder="Detalles del trabajo realizado..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Guardar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Report Progress Logic
+        const triggers = document.querySelectorAll('.report-trigger');
+        const modal = new bootstrap.Modal(document.getElementById('progressModal'));
+        const progressBar = document.getElementById('progressBar');
+
+        triggers.forEach(trigger => {
+            trigger.addEventListener('click', function (e) {
+                e.preventDefault();
+                const url = this.getAttribute('data-url');
+
+                modal.show();
+                let width = 0;
+                const interval = setInterval(() => {
+                    width += 5;
+                    if (width > 90) width = 90; // Hold at 90 until download starts
+                    progressBar.style.width = width + '%';
+                    progressBar.textContent = width + '%';
+                }, 100);
+
+                // Simulate request (since it's a direct download link, we can't easily track real progress without AJAX/Blob)
+                // We'll just redirect after a short delay to show the animation
+                setTimeout(() => {
+                    window.location.href = url;
+
+                    // Complete bar
+                    clearInterval(interval);
+                    progressBar.style.width = '100%';
+                    progressBar.textContent = '100%';
+
+                    // Close modal after download starts
+                    setTimeout(() => {
+                        modal.hide();
+                        width = 0;
+                        progressBar.style.width = '0%';
+                    }, 1000);
+                }, 1500);
+            });
+        });
+
+        // Registration Modal Logic
+        var registerModal = document.getElementById('registerModal');
+        registerModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var planId = button.getAttribute('data-plan-id');
+            var truck = button.getAttribute('data-truck');
+            var planName = button.getAttribute('data-plan-name');
+
+            var modalPlanIdInput = registerModal.querySelector('#modalPlanId');
+            var modalTruckInfoInput = registerModal.querySelector('#modalTruckInfo');
+
+            modalPlanIdInput.value = planId;
+            modalTruckInfoInput.value = truck + ' - ' + planName;
+        });
+
+        // Quick Check Modal Logic
+        var quickCheckModal = document.getElementById('quickCheckModal');
+        quickCheckModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var url = button.getAttribute('data-url');
+            var truck = button.getAttribute('data-truck');
+
+            var confirmBtn = quickCheckModal.querySelector('#confirmQuickCheckBtn');
+            var truckSpan = quickCheckModal.querySelector('#quickCheckTruck');
+
+            confirmBtn.href = url;
+            truckSpan.textContent = truck;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación Técnica - Sistema de Mantenimiento</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px;
+            background-color: #f8f9fa;
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #2980b9;
+            margin-top: 40px;
+            border-left: 5px solid #2980b9;
+            padding-left: 15px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #16a085;
+            margin-top: 30px;
+            font-weight: 600;
+        }
+
+        p,
+        li {
+            font-size: 1.1em;
+        }
+
+        .code-block {
+            background-color: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            margin: 15px 0;
+            border: 1px solid #3e4451;
+            font-size: 0.95em;
+        }
+
+        .keyword {
+            color: #c678dd;
+        }
+
+        .class {
+            color: #e5c07b;
+        }
+
+        .string {
+            color: #98c379;
+        }
+
+        .comment {
+            color: #5c6370;
+            font-style: italic;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        th,
+        td {
+            border: 1px solid #e1e4e8;
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 7px;
+            font-size: 0.8em;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+            background-color: #6c757d;
+        }
+
+        .badge-pk {
+            background-color: #e74c3c;
+        }
+
+        .badge-fk {
+            background-color: #3498db;
+        }
+
+        .badge-type {
+            background-color: #27ae60;
+        }
+
+        .architecture-diagram {
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            text-align: center;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Documentación Técnica del Sistema</h1>
+    <p><strong>Versión:</strong> 1.0.0 | <strong>Framework:</strong> Django 5.2.8 | <strong>Estado:</strong> Producción
+    </p>
+
+    <h2>1. Arquitectura del Sistema</h2>
+    <p>El proyecto sigue el patrón de diseño <strong>MVT (Model-View-Template)</strong> nativo de Django. Se ha
+        estructurado modularmente para separar la lógica de negocio (Backend) de la presentación (Frontend).</p>
+
+    <div class="architecture-diagram">
+        [Base de Datos (SQLite)] <--> [ORM (Models)] <--> [Vistas (Views)] <--> [Templates (HTML/Bootstrap)]
+                    ^
+                    |
+                    [Admin Interface]
+    </div>
+
+    <h3>Componentes Principales</h3>
+    <ul>
+        <li><strong>Core App</strong>: Contiene toda la lógica de negocio específica del dominio (Camiones, Planes,
+            Logs).</li>
+        <li><strong>Admin Site</strong>: Interfaz de gestión generada automáticamente y personalizada para los
+            operadores.</li>
+        <li><strong>Authentication System</strong>: Sistema nativo de Django extendido con grupos y permisos traducidos.
+        </li>
+    </ul>
+
+    <h2>2. Modelo de Datos (ORM)</h2>
+    <p>La integridad de los datos se maneja a través de relaciones relacionales estrictas en
+        <code>core/models.py</code>.</p>
+
+    <h3>2.1. Entidad: Truck (Camión)</h3>
+    <p>Representa la unidad física. Es la entidad padre del sistema.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Campo</th>
+                <th>Tipo</th>
+                <th>Restricciones</th>
+                <th>Descripción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>id</code></td>
+                <td><span class="badge badge-pk">PK</span> AutoField</td>
+                <td>Unique, Auto-increment</td>
+                <td>Identificador interno.</td>
+            </tr>
+            <tr>
+                <td><code>plate</code></td>
+                <td><span class="badge badge-type">CharField(20)</span></td>
+                <td>Unique=True</td>
+                <td>Patente del vehículo. No permite duplicados.</td>
+            </tr>
+            <tr>
+                <td><code>model</code></td>
+                <td><span class="badge badge-type">CharField(100)</span></td>
+                <td>-</td>
+                <td>Descripción del modelo/marca.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>2.2. Entidad: MaintenancePlan (Plan de Mantenimiento)</h3>
+    <p>Define las reglas de negocio. Relación <strong>1:N</strong> con Truck (Un camión tiene muchos planes).</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Campo</th>
+                <th>Tipo</th>
+                <th>Restricciones</th>
+                <th>Descripción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>truck</code></td>
+                <td><span class="badge badge-fk">FK</span> ForeignKey</td>
+                <td>on_delete=CASCADE</td>
+                <td>Vincula el plan a un camión específico. Si se borra el camión, se borran sus planes.</td>
+            </tr>
+            <tr>
+                <td><code>interval_days</code></td>
+                <td><span class="badge badge-type">PositiveIntegerField</span></td>
+                <td>> 0</td>
+                <td>Frecuencia en días para la alerta.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>2.3. Entidad: MaintenanceLog (Registro Histórico)</h3>
+    <p>Bitácora de eventos. Relación <strong>1:N</strong> con MaintenancePlan.</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Campo</th>
+                <th>Tipo</th>
+                <th>Restricciones</th>
+                <th>Descripción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>plan</code></td>
+                <td><span class="badge badge-fk">FK</span> ForeignKey</td>
+                <td>on_delete=CASCADE</td>
+                <td>Referencia al plan ejecutado.</td>
+            </tr>
+            <tr>
+                <td><code>date</code></td>
+                <td><span class="badge badge-type">DateField</span></td>
+                <td>default=timezone.now</td>
+                <td>Fecha efectiva del mantenimiento.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>3. Lógica del Algoritmo de Alertas</h2>
+    <p>El núcleo del sistema reside en la vista <code>dashboard</code> en <code>core/views.py</code>. El algoritmo
+        determina el estado de cada vehículo en tiempo real sin almacenar estados redundantes en la BD.</p>
+
+    <h3>Pseudocódigo del Algoritmo</h3>
+    <div class="code-block">
+        <span class="keyword">def</span> check_maintenance_status():
+        alerts = []
+        <span class="comment"># 1. Iterar sobre todos los camiones</span>
+        <span class="keyword">for</span> truck <span class="keyword">in</span> Truck.objects.all():
+
+        <span class="comment"># 2. Obtener planes asociados al camión</span>
+        plans = truck.maintenance_plans.all()
+
+        <span class="keyword">for</span> plan <span class="keyword">in</span> plans:
+        <span class="comment"># 3. Buscar ÚNICAMENTE el último registro de este plan</span>
+        last_log = MaintenanceLog.objects.filter(plan=plan).order_by(<span class="string">'-date'</span>).first()
+
+        <span class="keyword">if</span> <span class="keyword">not</span> last_log:
+        <span class="comment"># CRÍTICO: Nunca se ha realizado</span>
+        add_alert(truck, plan, <span class="string">"Nunca realizado"</span>)
+        <span class="keyword">else</span>:
+        <span class="comment"># 4. Cálculo de días transcurridos</span>
+        days_since = (today - last_log.date).days
+
+        <span class="keyword">if</span> days_since >= plan.interval_days:
+        <span class="comment"># CRÍTICO: Intervalo excedido</span>
+        overdue = days_since - plan.interval_days
+        add_alert(truck, plan, f<span class="string">"Vencido por {overdue} días"</span>)
+        <span class="keyword">return</span> alerts
+    </div>
+
+    <h2>4. Personalización del Admin (core/admin.py)</h2>
+    <p>Se ha extendido la clase <code>ModelAdmin</code> para mejorar la UX de los operadores.</p>
+    <ul>
+        <li><strong>List Displays</strong>: Columnas personalizadas para mostrar información cruzada (ej: ver la patente
+            del camión en la lista de logs).</li>
+        <li><strong>Filters</strong>: <code>list_filter</code> habilitado para filtrar logs por camión o fecha.</li>
+        <li><strong>Search Fields</strong>: Búsqueda por patente o nombre de plan habilitada.</li>
+        <li><strong>Overrides</strong>:
+            <ul>
+                <li><code>admin.site.site_header</code>: "Administración del Mantenimiento"</li>
+                <li><code>admin.site.index_title</code>: "Bienvenido al Sistema"</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h2>5. Frontend y Templates</h2>
+    <p>El sistema utiliza <strong>Bootstrap 5</strong> para el diseño responsivo.</p>
+    <ul>
+        <li><strong>Herencia de Plantillas</strong>:
+            <ul>
+                <li><code>base.html</code>: Define la estructura común (Navbar, Footer, Importación de CSS/JS).</li>
+                <li><code>dashboard.html</code>: Extiende de base.html e inyecta el contenido específico en el bloque
+                    <code>{% block content %}</code>.</li>
+            </ul>
+        </li>
+        <li><strong>Override de Login</strong>: Se ha creado <code>core/templates/admin/login.html</code> que extiende
+            de <code>admin/login.html</code> para inyectar el botón de retorno al sitio, modificando el bloque
+            <code>content</code> antes de llamar a <code>{{ block.super }}</code>.</li>
+    </ul>
+
+    <h2>6. Seguridad y Configuración</h2>
+    <ul>
+        <li><strong>DEBUG</strong>: Actualmente en <code>True</code> para desarrollo. <strong>Debe cambiarse a False en
+                producción.</strong></li>
+        <li><strong>ALLOWED_HOSTS</strong>: Debe configurarse con el dominio del servidor en producción.</li>
+        <li><strong>Base de Datos</strong>: SQLite es suficiente para flotas pequeñas (< 1000 camiones). Para alta
+                concurrencia, migrar a PostgreSQL cambiando la configuración <code>DATABASES</code> en
+                <code>settings.py</code>.</li>
+    </ul>
+
+</body>
+
+</html>

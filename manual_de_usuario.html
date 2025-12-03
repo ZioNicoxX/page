@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Usuario - Sistema de Control de Mantenimiento</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #2980b9;
+            margin-top: 30px;
+        }
+
+        h3 {
+            color: #16a085;
+            margin-top: 20px;
+        }
+
+        ul {
+            background-color: #fff;
+            padding: 20px 40px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        code {
+            background-color: #e74c3c;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .note {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        strong {
+            color: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Manual de Usuario - Sistema de Control de Mantenimiento</h1>
+
+    <p>Este documento explica el funcionamiento detallado del sistema de gestión de mantenimiento de flota.</p>
+
+    <h2>1. Introducción</h2>
+    <p>El sistema permite llevar un control de los mantenimientos preventivos de una flota de camiones. Funciona en base
+        a <strong>Planes de Mantenimiento</strong> personalizados por tiempo (días) para cada vehículo.</p>
+
+    <h2>2. Acceso al Sistema</h2>
+
+    <h3>Dashboard (Panel Principal)</h3>
+    <ul>
+        <li><strong>URL</strong>: <code>http://127.0.0.1:8000/</code></li>
+        <li><strong>Función</strong>: Muestra el estado actual de la flota.</li>
+        <li><strong>Alertas</strong>: Si un camión tiene un mantenimiento vencido, aparecerá en rojo en la lista de
+            "Alertas de Mantenimiento".</li>
+        <li><strong>Acciones Rápidas</strong>: En la barra lateral derecha hay botones para ir directamente a registrar
+            camiones, planes o mantenimientos.</li>
+    </ul>
+
+    <h3>Administración (Panel de Control)</h3>
+    <ul>
+        <li><strong>URL</strong>: <code>http://127.0.0.1:8000/admin/</code></li>
+        <li><strong>Acceso</strong>: Requiere usuario y contraseña (ej: <code>admin</code> / <code>admin</code>).</li>
+        <li><strong>Función</strong>: Aquí es donde se crean, editan y borran todos los datos del sistema.</li>
+    </ul>
+
+    <hr>
+
+    <h2>3. Flujo de Trabajo Paso a Paso</h2>
+
+    <h3>Paso 1: Registrar un Nuevo Camión</h3>
+    <ol>
+        <li>Ingresa al <strong>Admin</strong> o usa el botón "Registrar Nuevo Camión" en el Dashboard.</li>
+        <li>Ve a la sección <strong>Core > Camiones</strong>.</li>
+        <li>Haz clic en <strong>"Agregar camión"</strong>.</li>
+        <li>Completa los datos:
+            <ul>
+                <li><strong>Patente</strong>: Identificador único del vehículo.</li>
+                <li><strong>Modelo</strong>: Descripción del camión.</li>
+            </ul>
+        </li>
+        <li>Guarda los cambios.</li>
+    </ol>
+
+    <h3>Paso 2: Crear un Plan de Mantenimiento</h3>
+    <p>Cada camión necesita sus propias reglas.</p>
+    <ol>
+        <li>Ve a <strong>Core > Planes de Mantenimiento</strong>.</li>
+        <li>Haz clic en <strong>"Agregar plan de mantenimiento"</strong>.</li>
+        <li>Completa los datos:
+            <ul>
+                <li><strong>Camión</strong>: Selecciona el camión al que aplica este plan.</li>
+                <li><strong>Nombre del Plan</strong>: Ej: "Cambio de Aceite", "Rotación de Neumáticos".</li>
+                <li><strong>Intervalo (Días)</strong>: Cada cuántos días se debe hacer (ej: <code>30</code> para
+                    mensual, <code>3</code> para cada 3 días).</li>
+            </ul>
+        </li>
+        <li>Guarda.</li>
+    </ol>
+
+    <h3>Paso 3: Monitoreo (Dashboard)</h3>
+    <p>El sistema calcula automáticamente si toca mantenimiento.</p>
+    <ul>
+        <li><strong>Fórmula</strong>: <code>Días transcurridos desde el último registro</code> vs
+            <code>Intervalo del plan</code>.</li>
+        <li><strong>Alerta</strong>: Si nunca se ha hecho, o si han pasado más días de los permitidos, aparecerá una
+            alerta en el Dashboard indicando "Vencido por X días" o "Nunca realizado".</li>
+    </ul>
+
+    <h3>Paso 4: Registrar un Mantenimiento Realizado</h3>
+    <p>Cuando el mecánico realiza el trabajo, debe registrarse para reiniciar el contador.</p>
+    <ol>
+        <li>Desde el Dashboard, puedes hacer clic en el botón <strong>"Registrar"</strong> al lado de la alerta.</li>
+        <li>O ir al Admin > <strong>Registros de Mantenimiento</strong> > Agregar.</li>
+        <li>Completa los datos:
+            <ul>
+                <li><strong>Plan</strong>: Selecciona qué trabajo se hizo (ej: "Cambio de Aceite (Patente X)").</li>
+                <li><strong>Fecha Realizada</strong>: Cuándo se hizo el trabajo (por defecto es hoy).</li>
+                <li><strong>Notas</strong>: Cualquier observación adicional.</li>
+            </ul>
+        </li>
+        <li>Al guardar, la alerta desaparecerá del Dashboard hasta que se cumpla el nuevo ciclo de días.</li>
+    </ol>
+
+    <hr>
+
+    <h2>4. Gestión de Usuarios</h2>
+    <p>Para agregar más personas al sistema:</p>
+    <ol>
+        <li>Ve al Admin > <strong>Autenticación y autorización > Usuarios</strong>.</li>
+        <li>Agrega un usuario.</li>
+        <li>
+            <div class="note"><strong>Importante</strong>: Para que pueda entrar al panel de administración, debes
+                marcar la casilla <strong>"Estado de staff"</strong>.</div>
+        </li>
+        <li><strong>Permisos</strong>: Puedes asignar permisos específicos (ej: solo "Puede agregar registro de
+            mantenimiento") si no quieres que tengan control total.</li>
+    </ol>
+
+</body>
+
+</html>

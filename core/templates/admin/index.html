@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block content %}
+{{ block.super }}
+<div style="margin-top: 50px; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
+    <p style="color: #999; font-size: 0.8em;">Zona de Peligro</p>
+    <a href="{% url 'restore_backup_view' %}"
+        style="color: #dc3545; text-decoration: none; font-size: 0.9em; opacity: 0.7;">
+        <i class="fas fa-exclamation-triangle"></i> Restaurar Copia de Seguridad
+    </a>
+</div>
+{% endblock %}

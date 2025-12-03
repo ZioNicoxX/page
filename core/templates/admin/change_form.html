@@ -1,0 +1,11 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{% block submit_buttons_bottom %}
+{{ block.super }}
+<div class="submit-row">
+    <a href="../" class="btn btn-danger" style="margin-left: 10px; float: left;">
+        🚫 Cancelar
+    </a>
+</div>
+{% endblock %}
